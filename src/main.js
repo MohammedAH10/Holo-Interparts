@@ -345,7 +345,7 @@ function showPart(i) {
   }
   const detach = $('b-detach');
   if (detach) detach.disabled = !(p && linked > 0);
-  if (pcDot) pcDot.style.background = p ? p.color : '#555a70';
+  if (pcDot) pcDot.style.background = p ? p.color : '#3a5a80';
 }
 
 const bDetach = $('b-detach');
@@ -982,8 +982,8 @@ function drawHand(h) {
   const pts = h.lm.map((p) => ({ x: p.x * W, y: p.y * H }));
   ctx.save();
   ctx.lineWidth = 1.5;
-  ctx.strokeStyle = 'rgba(236, 232, 255, 0.78)';
-  ctx.shadowColor = 'rgba(176, 164, 255, 0.95)';
+  ctx.strokeStyle = 'rgba(120, 200, 255, 0.82)';
+  ctx.shadowColor = 'rgba(47, 139, 255, 0.95)';
   ctx.shadowBlur = 8;
   ctx.beginPath();
   for (const [a, b] of HAND_CONNECTIONS) {
@@ -1006,11 +1006,11 @@ function drawRing(h) {
   const g = h.gesture;
   ctx.save();
   ctx.lineCap = 'round';
-  ctx.shadowColor = 'rgba(242, 201, 76, 0.9)';
+  ctx.shadowColor = 'rgba(47, 139, 255, 0.9)';
   ctx.shadowBlur = 14;
   if (g === 'POINT') {
     const x = h.tip.x * W, y = h.tip.y * H;
-    ctx.strokeStyle = '#f2c94c';
+    ctx.strokeStyle = '#5fd6ff';
     ctx.lineWidth = 2.5;
     ctx.beginPath();
     ctx.arc(x, y, 20, 0, Math.PI * 2);
@@ -1021,8 +1021,8 @@ function drawRing(h) {
     ctx.fill();
   } else if (g === 'PINCH') {
     const x = h.pinchPt.x * W, y = h.pinchPt.y * H;
-    ctx.strokeStyle = '#f2c94c';
-    ctx.fillStyle = 'rgba(242, 201, 76, 0.35)';
+    ctx.strokeStyle = '#5fd6ff';
+    ctx.fillStyle = 'rgba(47, 139, 255, 0.35)';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(x, y, 16, 0, Math.PI * 2);
@@ -1033,7 +1033,7 @@ function drawRing(h) {
     const target = len * 0.95 + 22;
     const r = (ringR.get(h.id) ?? target) * 0.85 + target * 0.15;
     ringR.set(h.id, r);
-    ctx.strokeStyle = 'rgba(242, 201, 76, 0.95)';
+    ctx.strokeStyle = 'rgba(95, 214, 255, 0.95)';
     ctx.lineWidth = 3;
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -1045,10 +1045,10 @@ function drawRing(h) {
 function drawZoom(a, b) {
   const x1 = a.palm.x * W, y1 = a.palm.y * H, x2 = b.palm.x * W, y2 = b.palm.y * H;
   ctx.save();
-  ctx.strokeStyle = 'rgba(242, 201, 76, 0.85)';
+  ctx.strokeStyle = 'rgba(95, 214, 255, 0.85)';
   ctx.setLineDash([6, 6]);
   ctx.lineWidth = 2;
-  ctx.shadowColor = 'rgba(242, 201, 76, 0.8)';
+  ctx.shadowColor = 'rgba(47, 139, 255, 0.8)';
   ctx.shadowBlur = 10;
   ctx.beginPath();
   ctx.moveTo(x1, y1);
@@ -1088,7 +1088,7 @@ function drawLabels() {
     list.forEach((p, k) => {
       const hot = p.i === scene.hover || p.i === scene.sel;
       const ly = clamp(ys[k], 24, H-24);
-      ctx.strokeStyle = hot ? p.color : 'rgba(255,255,255,0.38)';
+      ctx.strokeStyle = hot ? p.color : 'rgba(120, 180, 255, 0.38)';
       ctx.lineWidth = hot ? 1.6 : 1;
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
