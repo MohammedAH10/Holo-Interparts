@@ -1,17 +1,33 @@
 :root {
-  --gold: #f2c94c;
-  --text: #eceef6;
-  --muted: #8f95aa;
-  --glass: rgba(13, 15, 26, 0.76);
-  --line: rgba(255, 255, 255, 0.09);
+  --blue: #2f8bff;
+  --blue-bright: #5fd6ff;
+  --blue-soft: #9cc4ff;
+  --blue-deep: #0a5cff;
+  --text: #eaf2ff;
+  --muted: #8ea4c8;
+  --glass: rgba(8, 22, 44, 0.58);
+  --glass-strong: rgba(9, 26, 52, 0.84);
+  --glass-soft: rgba(120, 180, 255, 0.08);
+  --line: rgba(120, 180, 255, 0.18);
+  --line-bright: rgba(95, 214, 255, 0.45);
+  --glow: rgba(47, 139, 255, 0.5);
+  --danger: #ff6b8a;
+  --ok: #4fe3b0;
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; overflow: hidden; background: #07080e; color: var(--text); font-family: var(--font); font-size: 13px; }
+html, body { height: 100%; overflow: hidden; background: #03070f; color: var(--text); font-family: var(--font); font-size: 13px; }
 body {
-  background: radial-gradient(1200px 700px at 60% 40%, #232842 0%, #0b0d17 60%, #06070c 100%);
+  background:
+    radial-gradient(1100px 700px at 62% 36%, rgba(47, 139, 255, 0.22) 0%, transparent 58%),
+    radial-gradient(900px 620px at 14% 82%, rgba(95, 214, 255, 0.14) 0%, transparent 60%),
+    radial-gradient(1100px 800px at 92% 92%, rgba(10, 92, 255, 0.18) 0%, transparent 55%),
+    linear-gradient(155deg, #07172c 0%, #040a15 55%, #02050b 100%);
+  background-attachment: fixed;
 }
 button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 2px solid var(--blue-bright); outline-offset: 2px; }
+::selection { background: rgba(47, 139, 255, 0.4); color: #fff; }
 
 #video {
   position: fixed; inset: 0; width: 100%; height: 100%;
