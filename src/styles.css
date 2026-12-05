@@ -244,16 +244,22 @@ body.controls-hidden #toast.show { transform: translateX(-50%) translateY(0); }
 body.controls-hidden #banner { transform: translateX(-50%); }
 
 /* ------------------------------------------------ start screen */
-#start { position: fixed; inset: 0; display: grid; place-items: center; background: rgba(6, 7, 12, 0.72); backdrop-filter: blur(10px); z-index: 10; transition: opacity 0.3s; }
+#start { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(700px 500px at 50% 45%, rgba(47, 139, 255, 0.16), rgba(3, 7, 15, 0.78) 70%); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); z-index: 10; transition: opacity 0.3s; }
 #start.gone { opacity: 0; pointer-events: none; }
-#start .card { width: min(380px, 90vw); text-align: center; padding: 28px 26px 22px; border-radius: 20px; background: rgba(16, 18, 32, 0.9); border: 1px solid var(--line); }
-#start h1 { font-size: 24px; font-weight: 650; }
-#start p { color: #b6bbd0; margin: 8px 0 18px; line-height: 1.45; font-size: 13px; }
-#start button { display: block; width: 100%; border-radius: 12px; padding: 11px; font-size: 13.5px; margin-top: 8px; }
-#start .primary { background: var(--gold); color: #1b1704; border: 0; font-weight: 650; }
-#start .demo { background: rgba(242, 201, 76, 0.12); border: 1px solid rgba(242, 201, 76, 0.5); color: var(--gold); }
-#start .demo:hover { background: rgba(242, 201, 76, 0.2); }
-#start .ghost { background: transparent; border: 1px solid var(--line); }
+#start .card { width: min(390px, 90vw); text-align: center; padding: 30px 26px 24px; border-radius: 22px;
+  background: linear-gradient(160deg, rgba(120, 180, 255, 0.16), rgba(9, 26, 52, 0.78) 42%), var(--glass-strong);
+  border: 1px solid var(--line); backdrop-filter: blur(24px) saturate(150%); -webkit-backdrop-filter: blur(24px) saturate(150%);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 60px rgba(47, 139, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.16); }
+#start h1 { font-size: 24px; font-weight: 650; letter-spacing: 0.01em; }
+#start p { color: #b6c8e6; margin: 8px 0 18px; line-height: 1.45; font-size: 13px; }
+#start button { display: block; width: 100%; border-radius: 12px; padding: 11px; font-size: 13.5px; margin-top: 8px; transition: transform 0.15s, box-shadow 0.15s, background 0.15s, border-color 0.15s; }
+#start button:hover { transform: translateY(-1px); }
+#start .primary { background: linear-gradient(135deg, #5fd6ff, #2f8bff 55%, #0a5cff); color: #031226; border: 0; font-weight: 700; box-shadow: 0 10px 28px rgba(47, 139, 255, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+#start .primary:hover { box-shadow: 0 14px 34px rgba(47, 139, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+#start .demo { background: rgba(47, 139, 255, 0.14); border: 1px solid rgba(95, 214, 255, 0.45); color: var(--blue-bright); }
+#start .demo:hover { background: rgba(47, 139, 255, 0.24); border-color: var(--line-bright); box-shadow: 0 0 22px rgba(47, 139, 255, 0.25); }
+#start .ghost { background: rgba(120, 180, 255, 0.06); border: 1px solid var(--line); }
+#start .ghost:hover { background: rgba(120, 180, 255, 0.12); border-color: var(--line-bright); }
 #start small { display: block; margin-top: 14px; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
 
 @media (max-width: 900px) {
