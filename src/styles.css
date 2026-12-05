@@ -184,13 +184,13 @@ kbd { display: inline-block; padding: 1px 5px; border-radius: 5px; background: r
   position: fixed; left: calc(14px + 272px + 8px); top: 50%; transform: translateY(-50%);
   width: 27px; height: 60px; z-index: 6;
   display: grid; place-items: center; padding: 0;
-  color: #c8ccdc;
-  background: var(--glass); border: 1px solid var(--line); border-radius: 10px;
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.4);
-  transition: left 0.32s ease, background 0.15s, color 0.15s;
+  color: #bcd6ff;
+  background: var(--glass); border: 1px solid var(--line); border-radius: 11px;
+  backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: left 0.32s ease, background 0.15s, color 0.15s, box-shadow 0.15s;
 }
-#controls-toggle:hover { background: rgba(255, 255, 255, 0.13); color: #fff; }
+#controls-toggle:hover { background: rgba(47, 139, 255, 0.2); color: #fff; box-shadow: 0 0 20px rgba(47, 139, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.16); }
 #controls-toggle svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.32s ease; }
 body.controls-hidden #controls-toggle { left: 14px; }
 body.controls-hidden #controls-toggle svg { transform: rotate(180deg); }
@@ -199,9 +199,9 @@ body.controls-hidden #controls-toggle svg { transform: rotate(180deg); }
 /* ------------------------------------------------ toolbar + chips */
 #toolbar { position: fixed; right: 14px; top: 14px; display: flex; gap: 6px; transition: transform 0.32s ease, opacity 0.32s ease; }
 body.controls-hidden #toolbar { transform: translateX(120%); opacity: 0; pointer-events: none; }
-#toolbar button { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; background: var(--glass); backdrop-filter: blur(12px); }
-#toolbar svg { width: 17px; height: 17px; fill: none; stroke: #c8ccdc; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-#toolbar button.on svg { stroke: var(--gold); }
+#toolbar button { width: 34px; height: 34px; padding: 0; display: grid; place-items: center; background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+#toolbar svg { width: 17px; height: 17px; fill: none; stroke: #bcd6ff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.15s, filter 0.15s; }
+#toolbar button.on svg { stroke: var(--blue-bright); filter: drop-shadow(0 0 5px rgba(95, 214, 255, 0.7)); }
 
 #chips {
   position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%) translateX(144px);
