@@ -92,15 +92,15 @@ input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; h
 input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: var(--blue-bright); border: 2px solid #061226; cursor: pointer; box-shadow: 0 0 10px var(--glow); }
 input[type="range"]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 50%; background: var(--blue-bright); border: 2px solid #061226; cursor: pointer; box-shadow: 0 0 10px var(--glow); }
 
-.gest h4 { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+.gest h4 { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 6px; letter-spacing: 0.04em; text-transform: uppercase; }
 #gest { list-style: none; display: flex; flex-direction: column; gap: 3px; }
-#gest li { display: flex; align-items: center; gap: 9px; padding: 5px 7px; border-radius: 9px; border: 1px solid transparent; transition: background 0.15s, border-color 0.15s; }
-#gest li i { font-style: normal; width: 24px; height: 24px; border-radius: 7px; background: rgba(255, 255, 255, 0.07); display: grid; place-items: center; font-size: 13px; flex: none; }
+#gest li { display: flex; align-items: center; gap: 9px; padding: 5px 7px; border-radius: 10px; border: 1px solid transparent; transition: background 0.15s, border-color 0.15s, box-shadow 0.15s; }
+#gest li i { font-style: normal; width: 24px; height: 24px; border-radius: 7px; background: rgba(120, 180, 255, 0.1); border: 1px solid var(--line); display: grid; place-items: center; font-size: 13px; flex: none; }
 #gest li p { line-height: 1.2; }
 #gest li b { display: block; font-size: 12px; font-weight: 600; }
 #gest li span { color: var(--muted); font-size: 11px; }
-#gest li.active { background: rgba(242, 201, 76, 0.13); border-color: rgba(242, 201, 76, 0.45); }
-#gest li.active i { background: rgba(242, 201, 76, 0.25); }
+#gest li.active { background: rgba(47, 139, 255, 0.16); border-color: rgba(95, 214, 255, 0.5); box-shadow: 0 0 16px rgba(47, 139, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.08); }
+#gest li.active i { background: rgba(95, 214, 255, 0.24); border-color: var(--line-bright); }
 
 .demos h4 { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
 #demo-list { display: flex; flex-direction: column; gap: 5px; }
