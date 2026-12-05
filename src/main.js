@@ -1163,5 +1163,22 @@ function frame(now) {
   drawOverlay();
   requestAnimationFrame(frame);
 }
+const PRESS_MS = 260;
+function flashPress(el) {
+  if (!el || el.disabled) return;
+  el.classList.add('is-pressed');
+  clearTimeout(el._pressTimer);
+  el._pressTimer = setTimeout(() => el.classList.remove('is-pressed'), PRESS_MS);
+}
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest && e.target.closest('button');
+  flashPress(el);
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const el = e.target.closest && e.target.closest('button');
+  flashPress(el);
+});
+
 refreshSavedModels();
 requestAnimationFrame(frame);

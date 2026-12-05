@@ -11,6 +11,9 @@
   --line: rgba(120, 180, 255, 0.18);
   --line-bright: rgba(95, 214, 255, 0.45);
   --glow: rgba(47, 139, 255, 0.5);
+  --press: #8b5cf6;
+  --press-bright: #c084fc;
+  --press-glow: rgba(139, 92, 246, 0.6);
   --danger: #ff6b8a;
   --ok: #4fe3b0;
   --font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -269,3 +272,37 @@ body.controls-hidden #banner { transform: translateX(-50%); }
   #chips { max-width: calc(100vw - 20px); overflow-x: auto; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ------------------------------------------------ pressed feedback */
+button.is-pressed,
+.btns button:active,
+#toolbar button:active,
+#chips button:active,
+.demo-row:active,
+.saved-row .saved-load:active,
+.saved-row .saved-del:active,
+.pc-detach:active:not(:disabled),
+#controls-toggle:active,
+#start button:active {
+  border-color: var(--press-bright) !important;
+  color: #fff !important;
+  background: linear-gradient(160deg, var(--press-bright), var(--press) 55%, #6d28d9) !important;
+  box-shadow: 0 0 26px var(--press-glow), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+  transform: translateY(1px) scale(0.98);
+}
+button.is-pressed .dr-name,
+button.is-pressed .dr-sub,
+.btns button:active .dr-name,
+#chips button:active .dr-name {
+  color: #fff !important;
+}
+button.is-pressed .dr-sub,
+.btns button:active .dr-sub,
+#chips button:active .dr-sub {
+  color: rgba(255, 255, 255, 0.82) !important;
+}
+#toolbar button.is-pressed svg,
+#toolbar button:active svg {
+  stroke: #fff !important;
+  filter: none !important;
+}
