@@ -43,10 +43,17 @@ body.feed #video { display: block; }
 #panel {
   position: fixed; left: 14px; top: 14px; width: 272px; max-height: calc(100vh - 28px);
   overflow-y: auto; scrollbar-width: none;
-  padding: 14px; border-radius: 16px;
-  background: var(--glass); border: 1px solid var(--line);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  padding: 14px; border-radius: 18px;
+  background:
+    linear-gradient(155deg, rgba(120, 180, 255, 0.16), rgba(8, 22, 44, 0.5) 42%),
+    var(--glass);
+  border: 1px solid var(--line);
+  backdrop-filter: blur(22px) saturate(145%); -webkit-backdrop-filter: blur(22px) saturate(145%);
+  box-shadow:
+    0 24px 60px rgba(0, 0, 0, 0.55),
+    0 0 40px rgba(47, 139, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 0 0 1px rgba(95, 214, 255, 0.05);
   display: flex; flex-direction: column; gap: 12px;
   transition: transform 0.32s ease, opacity 0.32s ease;
 }
@@ -57,11 +64,12 @@ body.controls-hidden #panel { transform: translateX(calc(-100% - 28px)); opacity
 .brand span { color: var(--muted); font-size: 11.5px; }
 .logo {
   width: 28px; height: 28px; border-radius: 9px; flex: none;
-  background: conic-gradient(from 210deg, #f2c94c, #ff6b9a, #8c7bff, #4fe3e0, #f2c94c);
+  background: conic-gradient(from 210deg, #5fd6ff, #2f8bff, #0a5cff, #3ff0ff, #5fd6ff);
   position: relative;
+  box-shadow: 0 0 18px rgba(47, 139, 255, 0.55), inset 0 0 8px rgba(255, 255, 255, 0.4);
 }
-.logo::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #0d0f1a; }
-.logo.big { width: 54px; height: 54px; border-radius: 16px; margin: 0 auto 14px; }
+.logo::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; background: #061226; }
+.logo.big { width: 54px; height: 54px; border-radius: 16px; margin: 0 auto 14px; box-shadow: 0 0 30px rgba(47, 139, 255, 0.6), inset 0 0 12px rgba(255, 255, 255, 0.35); }
 .logo.big::after { inset: 14px; }
 
 .model .tags { display: flex; gap: 6px; margin-bottom: 8px; }
