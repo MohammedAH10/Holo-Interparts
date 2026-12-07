@@ -345,7 +345,20 @@ function showPart(i) {
   }
   const detach = $('b-detach');
   if (detach) detach.disabled = !(p && linked > 0);
-  if (pcDot) pcDot.style.background = p ? p.color : '#3a5a80';
+  if (pcDot) pcDot.style.background = p ? scene.getPartColorHex(i) : '#3a5a80';
+  const pcColor = $('pc-color');
+  if (pcColor) {
+    pcColor.disabled = !p;
+    if (p) pcColor.value = scene.getPartColorHex(i);
+  }
+  const swatches = $('pc-swatches');
+  if (swatches) {
+    const active = p ? scene.getPartColorHex(i) : '';
+    swatches.querySelectorAll('button').forEach((button) => {
+      button.disabled = !p;
+      button.classList.toggle('active', !!active && button.dataset.color.toLowerCase() === active);
+    });
+  }
 }
 
 const bDetach = $('b-detach');
@@ -365,6 +378,53 @@ if (pcNameInput) {
   pcNameInput.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === 'Escape') pcNameInput.blur();
     event.stopPropagation();
+  });
+}
+
+const PART_PALETTE = ['#4fe3e0', '#5fd6ff', '#ffd23f', '#ff9f2e', '#ff6b9a', '#b08bff', '#4fe3b0', '#ffffff'];
+
+function applyPartColor(i, value) {
+  if (!scene || i < 0 || !scene.setPartColor(i, value)) return false;
+  const hex = scene.getPartColorHex(i);
+  const pcDot = $('pc-dot');
+  if (pcDot) pcDot.style.background = hex;
+  const pcColor = $('pc-color');
+  if (pcColor) pcColor.value = hex;
+  const swatches = $('pc-swatches');
+  if (swatches) {
+    swatches.querySelectorAll('button').forEach((button) => {
+      button.classList.toggle('active', button.dataset.color.toLowerCase() === hex);
+    });
+  }
+  return true;
+}
+
+const swatchBox = $('pc-swatches');
+if (swatchBox) {
+  for (const color of PART_PALETTE) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.color = color;
+    button.style.background = color;
+    button.title = `Use ${color}`;
+    button.setAttribute('aria-label', `Set part color ${color}`);
+    button.disabled = true;
+    button.onclick = () => {
+      const i = scene?.sel ?? -1;
+      if (i >= 0) applyPartColor(i, color);
+    };
+    swatchBox.appendChild(button);
+  }
+}
+
+const pcColorInput = $('pc-color');
+if (pcColorInput) {
+  pcColorInput.addEventListener('input', () => {
+    const i = scene?.sel ?? -1;
+    if (i >= 0) applyPartColor(i, pcColorInput.value);
+  });
+  pcColorInput.addEventListener('change', () => {
+    if ((scene?.sel ?? -1) >= 0) toast('Part color updated');
   });
 }
 
