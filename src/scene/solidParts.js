@@ -80,6 +80,21 @@ export class SolidPartLayer {
     this.group.visible = this.enabled && this.count > 0;
   }
 
+  setPartColor(index, value) {
+    const entry = this.entries.find((item) => item.index === index);
+    if (!entry) return false;
+    let color;
+    try {
+      color = new THREE.Color(value);
+    } catch {
+      return false;
+    }
+    entry.material.color.copy(color);
+    entry.material.emissive.copy(color).multiplyScalar(0.18);
+    if (entry.edges) entry.edges.material.color.copy(color);
+    return true;
+  }
+
   update(offsets, hover = -1, selected = -1, rotations = null) {
     for (const entry of this.entries) {
       const offset = offsets[entry.index];

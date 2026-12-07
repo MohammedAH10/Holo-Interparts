@@ -377,6 +377,49 @@ export class HoloScene {
     if (source) source.desc = desc;
     return true;
   }
+  getPartColorHex(i) {
+    const value = this.parts?.[i]?.color;
+    if (!value) return '#4fe3e0';
+    try {
+      return `#${new THREE.Color(value).getHexString()}`;
+    } catch {
+      return '#4fe3e0';
+    }
+  }
+  setPartColor(i, value) {
+    const part = this.parts?.[i];
+    if (!part) return false;
+    let color;
+    try {
+      color = new THREE.Color(value);
+    } catch {
+      return false;
+    }
+    if (!Number.isFinite(color.r) || !Number.isFinite(color.g) || !Number.isFinite(color.b)) return false;
+    const hex = `#${color.getHexString()}`;
+    part.color = hex;
+    const source = this.partSources?.[i];
+    if (source) source.color = hex;
+
+    const geometry = this.points?.geometry;
+    const partAttr = geometry?.getAttribute('aPart');
+    const colorAttr = geometry?.getAttribute('aColor');
+    if (partAttr && colorAttr) {
+      const parts = partAttr.array;
+      const colors = colorAttr.array;
+      for (let k = 0; k < partAttr.count; k++) {
+        if (parts[k] === i) {
+          colors[k * 3] = color.r;
+          colors[k * 3 + 1] = color.g;
+          colors[k * 3 + 2] = color.b;
+        }
+      }
+      colorAttr.needsUpdate = true;
+    }
+
+    this.solidParts.setPartColor(i, hex);
+    return true;
+  }
   rotateBy(dyaw, dpitch, dt = 1/60) {
     this.rot.y += dyaw;
     this.rot.x = clamp(this.rot.x + dpitch, -1.4, 1.4);
