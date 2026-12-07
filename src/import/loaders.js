@@ -41,6 +41,9 @@ export async function loadModelFile(file) {
           resolve(new THREE.Mesh(geom, mat));
         }, undefined, reject);
       });
+    } else if (ext === '.3mf') {
+      const { parse3MF } = await import('./threemf.js');
+      return parse3MF(await file.arrayBuffer());
     }
   } finally {
     URL.revokeObjectURL(url);

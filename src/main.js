@@ -386,8 +386,8 @@ if (bNext) bNext.onclick = () => { if (scene) scene.next(); };
 const bImport = $('b-import');
 const bAddPart = $('b-add');
 const bUnlock = $('b-unlock');
-const cadInput = Object.assign(document.createElement('input'), { type: 'file', accept: '.stl,.obj,.ply,.gltf,.glb,.fbx', multiple: true });
-const partInput = Object.assign(document.createElement('input'), { type: 'file', accept: '.stl,.obj,.ply,.gltf,.glb,.fbx', multiple: true });
+const cadInput = Object.assign(document.createElement('input'), { type: 'file', accept: '.stl,.obj,.ply,.gltf,.glb,.fbx,.3mf', multiple: true });
+const partInput = Object.assign(document.createElement('input'), { type: 'file', accept: '.stl,.obj,.ply,.gltf,.glb,.fbx,.3mf', multiple: true });
 
 function formatCount(value) {
   return Number(value || 0).toLocaleString();
