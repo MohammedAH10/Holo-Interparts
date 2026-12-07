@@ -46,14 +46,19 @@ Then open http://localhost:8787. Runtime models are stored in `server/data/` and
 
 ## Importing parts
 
-- **Import CAD** accepts one or more `.stl`, `.obj`, `.ply`, `.gltf`, `.glb` or `.fbx` files.
+- **Import CAD** accepts one or more `.stl`, `.obj`, `.ply`, `.gltf`, `.glb`, `.fbx`, `.3mf` or `.fcstd` files.
 - One file opens as a single part. Several files become a scattered assembly of independent parts.
 - **Add parts** appends one or more independent parts to the current model, up to the shader limit of 24 parts.
 - New parts never inherit another part's group. Pinch one to move or spin it on its own.
 - Drag files onto the workspace too: one file opens it, several build an assembly.
 - A single `.stl` import still uses the backend and appears in **Saved models**. Multi-file imports and
   non-STL files are processed locally in the browser.
+- `.3mf` archives are read in the browser, including component transforms, build items and base material colors.
+- `.fcstd` documents are read in the browser when FreeCAD saved embedded mesh data (Mesh workbench objects or
+  STL imports converted to meshes). B-rep-only documents must be re-exported from FreeCAD as STL, 3MF or another mesh format.
 - Glass models show their labels immediately. Select a part and edit its title directly in the part card.
+- Select a part and use the color swatches or the color button in the part card to recolor that part's point cloud,
+  glass surface and label. Colors are kept while you drag, link and switch parts.
 - Part positions and spins are kept when you add more parts or switch models.
 - Use **Detach selected part** (or `D`) to separate one part from an assembly.
 - Use the cube button in the top-right toolbar to switch between the glass surface and the point cloud.
@@ -77,7 +82,8 @@ Use **Unlink parts** or press `U` to release every group.
 
 ## STL backend
 
-The backend is dependency-free Node.js and only accepts `.stl` files:
+The backend is dependency-free Node.js and only accepts `.stl` files. 3MF, FCStd, OBJ, PLY, glTF, GLB and FBX
+imports are parsed entirely in the browser and do not need the backend:
 
 | Endpoint | Purpose |
 |---|---|
@@ -148,6 +154,9 @@ src/scene/solidParts.js   translucent CAD meshes with glowing edge overlays, piv
 src/assembly/groups.js    pure part-link group helpers
 src/import/modelFactory.js CAD object -> point cloud + solid surface model definition
 src/import/assemblyModel.js multi-file CAD imports -> assembly model definition
+src/import/zip.js         ZIP container reader used by 3MF and FCStd
+src/import/threemf.js     3MF meshes, components, transforms and base materials
+src/import/fcstd.js       FCStd document reader and embedded Mesh kernel parser
 src/editing/addPart.js    load a CAD file, align it to a pack, return a part + cloud + surface
 src/api/models.js         backend health, upload progress, saved list and GLB loading
 src/models/               shapes.js (point sampling) + jet / radial / car / brain definitions
@@ -157,7 +166,7 @@ server/stl.mjs            binary / ASCII STL parser
 server/mesh.mjs           weld, repair, simplify and centre meshes
 server/glb.mjs            dependency-free GLB writer
 server/store.mjs          saved model storage under server/data/
-test/                     node:test parser, mesh, GLB, API and assembly tests
+test/                     node:test parser, mesh, GLB, API, import and assembly tests
 ```
 
 To add a demo: write a `build()` returning parts (`P(name, description, color, [I(cloud)])`) and register it in
