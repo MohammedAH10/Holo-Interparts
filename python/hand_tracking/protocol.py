@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import json
 import time
 from dataclasses import dataclass
@@ -59,9 +60,10 @@ def build_hand_message(
     height: int,
     *,
     timestamp_ms: float | None = None,
+    frame_jpeg: bytes | None = None,
 ) -> dict:
     """Build the JSON object consumed by ``src/remoteHandTracking.js``."""
-    return {
+    message = {
         "type": "hands",
         "t": int(time.monotonic() * 1000) if timestamp_ms is None else int(timestamp_ms),
         "width": int(width),
@@ -75,6 +77,14 @@ def build_hand_message(
             for hand in hands
         ],
     }
+    if frame_jpeg:
+        message["frame"] = frame_data_url(frame_jpeg)
+    return message
+
+
+def frame_data_url(jpeg: bytes, mime: str = "image/jpeg") -> str:
+    """Encode an already-compressed camera frame for the browser canvas."""
+    return f"data:{mime};base64,{base64.b64encode(jpeg).decode('ascii')}"
 
 
 def encode_message(message: dict) -> str:
