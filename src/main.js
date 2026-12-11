@@ -896,7 +896,10 @@ async function startPythonTracking() {
   const start = $('start');
   if (start) start.classList.add('gone');
   const ok = await setInputMode('hand');
-  if (!ok) handSource = 'browser';
+  if (!ok) {
+    handSource = 'browser';
+    updateModeButton();
+  }
   return ok;
 }
 
