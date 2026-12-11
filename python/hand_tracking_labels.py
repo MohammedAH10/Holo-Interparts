@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Track hands from a webcam and label them Left or Right."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+
+import cv2
+
+WINDOW = "Holo Hand Tracking"
+
+
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(
+        description="Detect hands from a webcam and label them Left / Right."
+    )
+    parser.add_argument("--camera", type=int, default=0, help="webcam index (default: 0)")
+    parser.add_argument("--width", type=int, default=1280, help="capture width")
+    parser.add_argument("--height", type=int, default=720, help="capture height")
+    parser.add_argument(
+        "--mirror",
+        dest="mirror",
+        action="store_true",
+        default=True,
+        help="mirror the frame like a selfie camera (default)",
+    )
+    parser.add_argument(
+        "--no-mirror",
+        dest="mirror",
+        action="store_false",
+        help="show the raw, unmirrored camera frame",
+    )
+    return parser.parse_args(argv)
+
+
+def open_camera(index: int, width: int, height: int) -> cv2.VideoCapture:
+    capture = cv2.VideoCapture(index)
+    capture.set(cv2.CAP_PROP_FRAME_WIDTH, width)
+    capture.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
+    if not capture.isOpened():
+        capture.release()
+        raise RuntimeError(f"could not open camera {index}")
+    return capture
+
+
+def run(args: argparse.Namespace) -> int:
+    try:
+        capture = open_camera(args.camera, args.width, args.height)
+    except RuntimeError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+    try:
+        while True:
+            ok, frame = capture.read()
+            if not ok:
+                print("error: could not read a frame from the camera", file=sys.stderr)
+                return 1
+
+            if args.mirror:
+                frame = cv2.flip(frame, 1)
+
+            cv2.imshow(WINDOW, frame)
+            if cv2.waitKey(1) & 0xFF in (27, ord("q")):
+                return 0
+    finally:
+        capture.release()
+        cv2.destroyAllWindows()
+
+
+def main(argv=None) -> int:
+    try:
+        return run(parse_args(argv))
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
