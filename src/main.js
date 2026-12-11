@@ -731,7 +731,10 @@ try {
 } catch { /* private mode */ }
 
 const tracker = new HandTracker();
-const remoteTracker = new RemoteHandTracker({ onFrame: drawRemoteFrame });
+const remoteTracker = new RemoteHandTracker({
+  onFrame: drawRemoteFrame,
+  onStatus: onBridgeStatus,
+});
 const engine = new GestureEngine();
 let camOn = false;
 let lastVideoTime = -1;
@@ -801,6 +804,23 @@ async function startPythonBridge() {
   return true;
 }
 
+function onBridgeStatus(status, detail) {
+  if (handSource !== 'python') return;
+  if (status === 'connecting') {
+    setTracking('Connecting to Python…', 'warn');
+  } else if (status === 'open') {
+    setTracking('Python bridge ready', 'ok');
+  } else if (status === 'packet' && inputMode === 'hand') {
+    setTracking('Python hands on', 'ok');
+  } else if (status === 'closed' && !detail?.intentional && inputMode === 'hand') {
+    stopCamera();
+    inputMode = 'mouse';
+    updateModeButton();
+    setTracking('Python bridge closed', 'warn');
+    showBanner('Python hand bridge disconnected. Start it with npm run hand-bridge, then switch back to hand gestures.', true);
+  }
+}
+
 function stopCamera() {
   camOn = false;
   const stream = video.srcObject;
@@ -822,7 +842,15 @@ function updateModeButton() {
   if (!b) return;
   const hand = inputMode === 'hand';
   b.textContent = hand ? 'Switch to mouse control' : 'Switch to hand gestures';
-  b.title = hand ? 'Turn the webcam off and use the mouse' : 'Turn the webcam on and control with your hands';
+  if (hand) {
+    b.title = handSource === 'python'
+      ? 'Stop Python hand tracking and use the mouse'
+      : 'Turn the webcam off and use the mouse';
+  } else {
+    b.title = handSource === 'python'
+      ? 'Reconnect to Python hand tracking'
+      : 'Turn the webcam on and control with your hands';
+  }
   b.classList.toggle('on', hand);
 }
 

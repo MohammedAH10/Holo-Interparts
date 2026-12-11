@@ -93,7 +93,7 @@ export class RemoteHandTracker {
       socket.onclose = () => {
         this.ready = false;
         this.ws = null;
-        this.onStatus?.('closed');
+        this.onStatus?.('closed', { intentional: this.closedByUser });
         if (!this.closedByUser) {
           finish(new Error(`Python hand bridge disconnected from ${this.url}`));
         }
