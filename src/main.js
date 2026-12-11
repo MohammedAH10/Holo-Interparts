@@ -830,7 +830,7 @@ async function setInputMode(mode) {
   mode = mode === 'hand' ? 'hand' : 'mouse';
   if (mode === inputMode && (mode === 'mouse' || camOn)) {
     updateModeButton();
-    return;
+    return true;
   }
   inputMode = mode;
   updateModeButton();
@@ -842,12 +842,24 @@ async function setInputMode(mode) {
       updateModeButton();
       stopCamera();
       setTracking('Mouse only', 'warn');
+      return false;
     }
-  } else {
-    stopCamera();
-    setTracking('Mouse only', 'warn');
-    toast('Mouse control on');
+    return true;
   }
+  stopCamera();
+  setTracking('Mouse only', 'warn');
+  toast('Mouse control on');
+  return true;
+}
+
+async function startPythonTracking() {
+  if (camOn) stopCamera();
+  handSource = 'python';
+  const start = $('start');
+  if (start) start.classList.add('gone');
+  const ok = await setInputMode('hand');
+  if (!ok) handSource = 'browser';
+  return ok;
 }
 
 function enterMouseMode(msg) {
@@ -862,9 +874,14 @@ function setTracking(text, cls) {
 }
 
 const btnCam = $('btn-cam');
+const btnPython = $('btn-python');
 const btnMouse = $('btn-mouse');
 const btnDemo = $('btn-demo');
-if (btnCam) btnCam.onclick = () => setInputMode('hand');
+if (btnCam) btnCam.onclick = () => {
+  handSource = 'browser';
+  setInputMode('hand');
+};
+if (btnPython) btnPython.onclick = () => startPythonTracking();
 if (btnMouse) btnMouse.onclick = () => {
   const start = $('start');
   if (start) start.classList.add('gone');
