@@ -1098,12 +1098,17 @@ function drawRemoteFrame(bitmap) {
   remoteFeedCtx.drawImage(bitmap, 0, 0);
 }
 
+function handColor(side) {
+  return side === 'Left' ? '#ffb347' : '#5fd6ff';
+}
+
 function drawHand(h) {
   const pts = h.lm.map((p) => ({ x: p.x * W, y: p.y * H }));
+  const color = handColor(h.id);
   ctx.save();
   ctx.lineWidth = 1.5;
-  ctx.strokeStyle = 'rgba(120, 200, 255, 0.82)';
-  ctx.shadowColor = 'rgba(47, 139, 255, 0.95)';
+  ctx.strokeStyle = color;
+  ctx.shadowColor = color;
   ctx.shadowBlur = 8;
   ctx.beginPath();
   for (const [a, b] of HAND_CONNECTIONS) {
@@ -1117,6 +1122,34 @@ function drawHand(h) {
     ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.restore();
+}
+
+function drawHandLabel(h) {
+  const wrist = h.lm[0];
+  const color = handColor(h.id);
+  const text = `${h.id.toUpperCase()} ${Math.round((h.score || 0) * 100)}%`;
+  ctx.save();
+  ctx.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+  const textW = ctx.measureText(text).width;
+  const boxW = textW + 18;
+  const boxH = 24;
+  const x = clamp(wrist.x * W - boxW / 2, 8, W - boxW - 8);
+  const y = clamp(wrist.y * H + 22, 8, H - boxH - 8);
+
+  ctx.fillStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 14;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, boxW, boxH, 8);
+  else ctx.rect(x, y, boxW, boxH);
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#04101f';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + boxW / 2, y + boxH / 2 + 0.5);
   ctx.restore();
 }
 
@@ -1263,6 +1296,7 @@ function drawOverlay() {
   if (tLabels ? ui.labels : ui.labels) drawLabels();
   const live = perc.hands.filter((h) => !h.held);
   if (ui.skeleton) for (const h of live) drawHand(h);
+  if (ui.labels) for (const h of live) drawHandLabel(h);
   for (const h of live) drawRing(h);
   if (live.length >= 2) drawZoom(live[0], live[1]);
 }
