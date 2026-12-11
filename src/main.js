@@ -693,7 +693,7 @@ function toggle(id, key, after) {
     after?.();
   };
 }
-toggle('t-feed', 'feed', () => document.body.classList.toggle('feed', ui.feed && camOn));
+toggle('t-feed', 'feed', syncFeedVisibility);
 toggle('t-skel', 'skeleton');
 toggle('t-labels', 'labels');
 const tHolo = $('t-holo');
@@ -743,6 +743,12 @@ let handSource = 'browser';
 let perc = { hands: [] };
 let inputMode = 'mouse';
 
+function syncFeedVisibility() {
+  const show = ui.feed && camOn;
+  document.body.classList.toggle('feed', show && handSource !== 'python');
+  document.body.classList.toggle('python-feed', show && handSource === 'python');
+}
+
 async function startCamera() {
   const start = $('start');
   if (start) start.classList.add('gone');
@@ -761,7 +767,7 @@ async function startCamera() {
     ui.feed = true;
     const tFeed = $('t-feed');
     if (tFeed) tFeed.classList.add('on');
-    document.body.classList.add('feed');
+    syncFeedVisibility();
   } catch (e) {
     console.warn(e);
     enterMouseMode(e && e.name === 'NotAllowedError' ? 'Camera permission denied. Allow it in the address bar and reload.' : 'No camera found.');
@@ -797,8 +803,7 @@ async function startPythonBridge() {
   lastVideoTime = -1;
   const tFeed = $('t-feed');
   if (tFeed) tFeed.classList.add('on');
-  document.body.classList.remove('feed');
-  document.body.classList.add('python-feed');
+  syncFeedVisibility();
   setTracking('Python hands on', 'ok');
   showBanner('');
   return true;
@@ -830,7 +835,7 @@ function stopCamera() {
   lastVideoTime = -1;
   perc = { hands: [] };
   ui.feed = false;
-  document.body.classList.remove('feed', 'python-feed');
+  syncFeedVisibility();
   const tFeed = $('t-feed');
   if (tFeed) tFeed.classList.remove('on');
   endGrab();
