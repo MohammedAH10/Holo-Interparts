@@ -744,6 +744,8 @@ async function startCamera() {
   const start = $('start');
   if (start) start.classList.add('gone');
   setTracking('Starting…', 'warn');
+  if (handSource === 'python') return startPythonBridge();
+
   if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext) {
     enterMouseMode('Camera needs http://localhost or https.');
     return false;
@@ -775,15 +777,40 @@ async function startCamera() {
   }
 }
 
+async function startPythonBridge() {
+  setTracking('Connecting to Python…', 'warn');
+  try {
+    await remoteTracker.init();
+  } catch (e) {
+    console.error(e);
+    showBanner(`${e.message} Start it with: npm run hand-bridge`, true);
+    setTracking('Python bridge offline', 'warn');
+    return false;
+  }
+
+  camOn = true;
+  ui.feed = true;
+  feedSize = { w: 1280, h: 720 };
+  lastVideoTime = -1;
+  const tFeed = $('t-feed');
+  if (tFeed) tFeed.classList.add('on');
+  document.body.classList.remove('feed');
+  document.body.classList.add('python-feed');
+  setTracking('Python hands on', 'ok');
+  showBanner('');
+  return true;
+}
+
 function stopCamera() {
   camOn = false;
   const stream = video.srcObject;
   if (stream && stream.getTracks) stream.getTracks().forEach((tr) => tr.stop());
   video.srcObject = null;
+  remoteTracker.close();
   lastVideoTime = -1;
   perc = { hands: [] };
   ui.feed = false;
-  document.body.classList.remove('feed');
+  document.body.classList.remove('feed', 'python-feed');
   const tFeed = $('t-feed');
   if (tFeed) tFeed.classList.remove('on');
   endGrab();
