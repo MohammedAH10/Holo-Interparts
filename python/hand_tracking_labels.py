@@ -10,7 +10,8 @@ import time
 import cv2
 import mediapipe as mp
 
-from hand_tracking.overlay import draw_fps, draw_skeleton
+from hand_tracking.labels import resolve_hand_label
+from hand_tracking.overlay import draw_fps, draw_hand_label, draw_skeleton
 
 WINDOW = "Holo Hand Tracking"
 
@@ -54,6 +55,11 @@ def parse_args(argv=None):
         default=0.5,
         help="minimum hand tracking confidence (default: 0.5)",
     )
+    parser.add_argument(
+        "--swap-hands",
+        action="store_true",
+        help="swap Left/Right if your camera reports the opposite side",
+    )
     return parser.parse_args(argv)
 
 
@@ -96,8 +102,18 @@ def run(args: argparse.Namespace) -> int:
                 detection = hands.process(rgb)
 
                 if detection.multi_hand_landmarks:
-                    for hand_landmarks in detection.multi_hand_landmarks:
+                    handedness = detection.multi_handedness or []
+                    for index, hand_landmarks in enumerate(detection.multi_hand_landmarks):
                         draw_skeleton(frame, hand_landmarks)
+
+                        result = handedness[index].classification[0] if index < len(handedness) else None
+                        label = resolve_hand_label(
+                            result.label if result else "Unknown",
+                            result.score if result else 0.0,
+                            mirrored=args.mirror,
+                            swap_hands=args.swap_hands,
+                        )
+                        draw_hand_label(frame, hand_landmarks, label)
 
                 now = time.perf_counter()
                 delta = now - previous
