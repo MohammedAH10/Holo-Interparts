@@ -5,3 +5,6 @@ public/models
 server/data
 *.log
 prompt.txt
+__pycache__/
+*.py[cod]
+.venv/
