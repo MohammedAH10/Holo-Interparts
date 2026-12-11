@@ -5,9 +5,12 @@ from __future__ import annotations
 
 import argparse
 import sys
+import time
 
 import cv2
 import mediapipe as mp
+
+from hand_tracking.overlay import draw_fps, draw_skeleton
 
 WINDOW = "Holo Hand Tracking"
 
@@ -77,6 +80,8 @@ def run(args: argparse.Namespace) -> int:
             min_detection_confidence=args.min_detection_confidence,
             min_tracking_confidence=args.min_tracking_confidence,
         ) as hands:
+            fps = 0.0
+            previous = time.perf_counter()
             while True:
                 ok, frame = capture.read()
                 if not ok:
@@ -88,7 +93,18 @@ def run(args: argparse.Namespace) -> int:
 
                 rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
                 rgb.flags.writeable = False
-                hands.process(rgb)
+                detection = hands.process(rgb)
+
+                if detection.multi_hand_landmarks:
+                    for hand_landmarks in detection.multi_hand_landmarks:
+                        draw_skeleton(frame, hand_landmarks)
+
+                now = time.perf_counter()
+                delta = now - previous
+                previous = now
+                if delta > 0:
+                    fps = (fps * 0.9) + (0.1 / delta)
+                draw_fps(frame, fps)
 
                 cv2.imshow(WINDOW, frame)
                 if cv2.waitKey(1) & 0xFF in (27, ord("q")):
