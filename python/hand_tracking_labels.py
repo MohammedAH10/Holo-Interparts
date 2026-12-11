@@ -7,6 +7,7 @@ import argparse
 import sys
 
 import cv2
+import mediapipe as mp
 
 WINDOW = "Holo Hand Tracking"
 
@@ -31,6 +32,25 @@ def parse_args(argv=None):
         action="store_false",
         help="show the raw, unmirrored camera frame",
     )
+    parser.add_argument(
+        "--max-hands",
+        type=int,
+        default=2,
+        choices=(1, 2),
+        help="maximum number of hands to detect (default: 2)",
+    )
+    parser.add_argument(
+        "--min-detection-confidence",
+        type=float,
+        default=0.6,
+        help="minimum hand detection confidence (default: 0.6)",
+    )
+    parser.add_argument(
+        "--min-tracking-confidence",
+        type=float,
+        default=0.5,
+        help="minimum hand tracking confidence (default: 0.5)",
+    )
     return parser.parse_args(argv)
 
 
@@ -52,18 +72,27 @@ def run(args: argparse.Namespace) -> int:
         return 1
 
     try:
-        while True:
-            ok, frame = capture.read()
-            if not ok:
-                print("error: could not read a frame from the camera", file=sys.stderr)
-                return 1
+        with mp.solutions.hands.Hands(
+            max_num_hands=args.max_hands,
+            min_detection_confidence=args.min_detection_confidence,
+            min_tracking_confidence=args.min_tracking_confidence,
+        ) as hands:
+            while True:
+                ok, frame = capture.read()
+                if not ok:
+                    print("error: could not read a frame from the camera", file=sys.stderr)
+                    return 1
 
-            if args.mirror:
-                frame = cv2.flip(frame, 1)
+                if args.mirror:
+                    frame = cv2.flip(frame, 1)
 
-            cv2.imshow(WINDOW, frame)
-            if cv2.waitKey(1) & 0xFF in (27, ord("q")):
-                return 0
+                rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+                rgb.flags.writeable = False
+                hands.process(rgb)
+
+                cv2.imshow(WINDOW, frame)
+                if cv2.waitKey(1) & 0xFF in (27, ord("q")):
+                    return 0
     finally:
         capture.release()
         cv2.destroyAllWindows()
