@@ -2,6 +2,7 @@ import './styles.css';
 import { HoloScene } from './scene.js';
 import { MODELS, DEMO_MODELS } from './models/index.js';
 import { HandTracker } from './handTracking.js';
+import { RemoteHandTracker } from './remoteHandTracking.js';
 import { GestureEngine, HAND_CONNECTIONS } from './gestureEngine.js';
 import { clamp } from './utils.js';
 import { addPartFromFile } from './editing/addPart.js';
@@ -20,6 +21,8 @@ import {
 
 const $ = (id) => document.getElementById(id);
 const video = $('video');
+const remoteFeed = $('remote-feed');
+const remoteFeedCtx = remoteFeed.getContext('2d');
 const fxCanvas = $('fx');
 const ctx = fxCanvas.getContext('2d');
 const banner = $('banner');
@@ -728,9 +731,12 @@ try {
 } catch { /* private mode */ }
 
 const tracker = new HandTracker();
+const remoteTracker = new RemoteHandTracker({ onFrame: drawRemoteFrame });
 const engine = new GestureEngine();
 let camOn = false;
 let lastVideoTime = -1;
+let feedSize = { w: 1280, h: 720 };
+let handSource = 'browser';
 let perc = { hands: [] };
 let inputMode = 'mouse';
 
@@ -852,7 +858,7 @@ if (bMode) bMode.onclick = () => setInputMode(inputMode === 'hand' ? 'mouse' : '
 updateModeButton();
 
 function mapPoint(p) {
-  const vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+  const vw = feedSize.w || 1280, vh = feedSize.h || 720;
   const s = Math.max(W / vw, H / vh);
   const ox = (W - vw * s) / 2, oy = (H - vh * s) / 2;
   return { x: ((1 - p.x) * vw * s + ox) / W, y: (p.y * vh * s + oy) / H };
@@ -1038,6 +1044,16 @@ addEventListener('keydown', (e) => {
 });
 
 const ringR = new Map();
+
+function drawRemoteFrame(bitmap) {
+  if (!remoteFeedCtx) return;
+  if (remoteFeed.width !== bitmap.width || remoteFeed.height !== bitmap.height) {
+    remoteFeed.width = bitmap.width;
+    remoteFeed.height = bitmap.height;
+  }
+  remoteFeedCtx.drawImage(bitmap, 0, 0);
+}
+
 function drawHand(h) {
   const pts = h.lm.map((p) => ({ x: p.x * W, y: p.y * H }));
   ctx.save();
@@ -1213,10 +1229,20 @@ function frame(now) {
   const dt = Math.min(0.05, Math.max(0.001, t - lastT));
   lastT = t;
   if (inputMode !== 'hand' && perc.hands.length) perc = { hands: [] };
-  if (inputMode === 'hand' && camOn && tracker.ready && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
-    lastVideoTime = video.currentTime;
-    const hands = tracker.detect(video, now);
-    perc = engine.update(hands, t, mapPoint, (video.videoWidth || 16) / (video.videoHeight || 9));
+  if (inputMode === 'hand' && camOn) {
+    if (handSource === 'python') {
+      const packet = remoteTracker.consume();
+      if (packet) {
+        feedSize = { w: packet.width, h: packet.height };
+        const hands = packet.hands;
+        perc = engine.update(hands, t, mapPoint, packet.width / packet.height);
+      }
+    } else if (tracker.ready && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+      lastVideoTime = video.currentTime;
+      feedSize = { w: video.videoWidth || feedSize.w, h: video.videoHeight || feedSize.h };
+      const hands = tracker.detect(video, now);
+      perc = engine.update(hands, t, mapPoint, feedSize.w / feedSize.h);
+    }
   }
   control(t, dt);
   scene.update(dt, t);
