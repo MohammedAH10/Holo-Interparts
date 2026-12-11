@@ -6,6 +6,12 @@ export const LANDMARK_COUNT = 21;
 
 const SIDES = new Set(['Left', 'Right']);
 
+export function bridgeUrl(search = '', stored = null) {
+  const fromQuery = new URLSearchParams(search).get('bridge');
+  if (fromQuery) return fromQuery;
+  return typeof stored === 'string' && stored.startsWith('ws') ? stored : BRIDGE_DEFAULT_URL;
+}
+
 function number(value, fallback = 0) {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : fallback;

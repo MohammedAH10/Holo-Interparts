@@ -3,6 +3,7 @@ import { HoloScene } from './scene.js';
 import { MODELS, DEMO_MODELS } from './models/index.js';
 import { HandTracker } from './handTracking.js';
 import { RemoteHandTracker } from './remoteHandTracking.js';
+import { bridgeUrl } from './handBridge/protocol.js';
 import { GestureEngine, HAND_CONNECTIONS } from './gestureEngine.js';
 import { clamp } from './utils.js';
 import { addPartFromFile } from './editing/addPart.js';
@@ -732,6 +733,10 @@ try {
 
 const tracker = new HandTracker();
 const remoteTracker = new RemoteHandTracker({
+  url: bridgeUrl(
+    location.search,
+    (() => { try { return localStorage.getItem('holo.bridgeUrl'); } catch { return null; } })(),
+  ),
   onFrame: drawRemoteFrame,
   onStatus: onBridgeStatus,
 });
