@@ -33,6 +33,38 @@ an optional Python bridge can capture the webcam and stream hand landmarks into 
 | Saved model format | Server-generated binary glTF (`.glb`) |
 | Tests | Node `node:test` + Python `unittest` |
 
+## How AirCAD works
+
+1. **Open the workspace.** The webcam feed becomes the background; a hand skeleton and gesture
+   ring appear over it.
+2. **Bring in geometry.** Import one CAD file as a part, several files as an assembly, or load a
+   built-in demo. Meshes become translucent glass surfaces with glowing edges and labels.
+3. **Assemble with gestures.** Pinch to grab and move a part, twist your wrist to spin it, use
+   the rock sign to link it to a neighbour, and make a fist to detach it again.
+4. **Keep the result.** Recolor parts, rename them, switch between glass and point-cloud views,
+   or upload an STL through the backend to keep it in the saved library.
+
+The browser path uses MediaPipe Hand Landmarker + Three.js. The Python path replaces only the
+hand source: OpenCV captures the webcam, MediaPipe extracts 21 landmarks per hand, and a
+WebSocket carries them to the same gesture engine.
+
+## Contents
+
+- [Quick start](#quick-start)
+- [Python hand tracking bridge](#python-hand-tracking-bridge)
+- [Input modes](#input-modes)
+- [Importing CAD parts](#importing-cad-parts)
+- [Assembly gestures](#assembly-gestures)
+- [Mouse and keyboard](#mouse-and-keyboard)
+- [STL backend](#stl-backend)
+- [Demo designs](#demo-designs)
+- [Tips](#tips)
+- [Troubleshooting](#troubleshooting)
+- [Project structure](#project-structure)
+- [Scripts](#scripts)
+- [Tests](#tests)
+- [License](#license)
+
 ## Quick start
 
 ### Prerequisites
@@ -304,7 +336,7 @@ npm test
 npm run test:python
 ```
 
-The space includes tests for STL parsing, mesh repair and simplification, GLB writing, the HTTP
+The suite includes tests for STL parsing, mesh repair and simplification, GLB writing, the HTTP
 API, 3MF and FCStd parsing, ZIP reading, assembly groups, solid parts and both sides of the
 Python bridge protocol. Run `npm run build` before shipping to check that the production bundle
 compiles.
