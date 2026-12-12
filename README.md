@@ -198,3 +198,23 @@ a linked part is selected to detach it again.
 
 The left panel and toolbar cover part of the model. Click the small tab on the left edge or
 press `H` to retract them for a full view. The choice is remembered between visits.
+
+## STL backend
+
+The backend is dependency-free Node.js and only accepts `.stl` uploads. Every other import
+format is parsed entirely in the browser and does not need the server:
+
+| Endpoint | Purpose |
+|---|---|
+| `GET /api/health` | Health check and processing limits |
+| `GET /api/models` | List saved models |
+| `POST /api/models` | Multipart upload in the `file` field |
+| `GET /api/models/:id` | Model metadata |
+| `GET /api/models/:id/model.glb` | Processed GLB served to WebGL |
+| `GET /api/models/:id/source.stl` | Original STL |
+| `DELETE /api/models/:id` | Remove a saved model |
+
+On upload the server detects binary or ASCII STL, rejects invalid or non-finite geometry, welds
+vertices, removes degenerate and duplicate triangles, rebuilds normals, simplifies dense meshes,
+computes bounds and writes a self-contained GLB. Defaults are a 60 MB upload limit and 250,000
+triangles, configurable with `HOLO_MAX_UPLOAD` and `HOLO_MAX_TRIANGLES`.
