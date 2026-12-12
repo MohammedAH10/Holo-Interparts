@@ -218,3 +218,38 @@ On upload the server detects binary or ASCII STL, rejects invalid or non-finite 
 vertices, removes degenerate and duplicate triangles, rebuilds normals, simplifies dense meshes,
 computes bounds and writes a self-contained GLB. Defaults are a 60 MB upload limit and 250,000
 triangles, configurable with `HOLO_MAX_UPLOAD` and `HOLO_MAX_TRIANGLES`.
+
+## Demo designs
+
+Four point-cloud designs ship with AirCAD: **Turbofan Jet Engine**, **Radial Aircraft Engine**,
+**Sports Car** and **Human Brain**. Choose **Try demo designs** on the start screen (mouse
+controls, no camera required) or use the **Try a demo design** list in the left panel. Import your
+own CAD to work with solid, linkable parts.
+
+| Demo | Parts |
+|---|---|
+| Turbofan Jet Engine | Fan, guide vanes, compressors, combustor, turbines, shaft, nozzle |
+| Radial Aircraft Engine | Crankcase, 9 cylinders, pistons, rods, crankshaft, exhaust ring, supercharger |
+| Sports Car | Body panels, chassis, engine, drivetrain, seats, wheels, brakes |
+| Human Brain | Lobes, cerebellum, brainstem, corpus callosum, thalamus, hippocampus, amygdala, hypothalamus |
+
+## Tips
+
+- Use even light and a plain background. Keep your hand 40–80 cm from the camera, palm facing it.
+- Pinch, drag close to another part, then show the rock sign to lock them.
+- Twist your wrist while pinching to spin the grabbed part or linked group.
+- The peace sign needs a short hold so it does not trigger by accident.
+- If labels overlap, press `H` to retract the controls and use the full width.
+
+## Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| Camera permission denied | Allow camera access in the address bar, then reload. Use `http://localhost` or HTTPS. |
+| “Hand model failed to load” | Allow the one-time MediaPipe download, or check access to the CDN. Mouse mode still works. |
+| Python bridge will not connect | Start `npm run hand-bridge`, keep the UI open, and check that port `8790` is free. |
+| Python bridge is using the wrong camera | Run `npm run hand-bridge -- --camera 1` (or another index). |
+| Camera is busy | Only one process can own the webcam at a time. Stop the browser camera before starting the Python bridge. |
+| Backend dot stays offline | Start `npm run server`; STL files still import locally without it. |
+| Import is rejected | Check the file extension and geometry. B-rep-only FCStd documents must be re-exported as a mesh format. |
+| Slow or choppy rendering | Close heavy tabs, lower the camera resolution with `--width`/`--height`, or use `--no-video` on the Python bridge. |
