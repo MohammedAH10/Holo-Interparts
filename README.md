@@ -139,3 +139,34 @@ with `?bridge=ws://host:port/ws` in the page URL, or with
 The Python process owns the webcam while it runs, so stop the browser camera first. Use
 `npm run hand-bridge -- --camera 1` to pick a different device. Add `--no-video` to stream
 landmarks only. The full CLI and message reference is in [`python/README.md`](python/README.md).
+
+## Input modes
+
+| Mode | How to start | Camera used by |
+|---|---|---|
+| Browser hand tracking | **Start camera** | Browser MediaPipe |
+| Python hand tracking | **Python hand tracking** | Python bridge (`npm run hand-bridge`) |
+| Mouse / demos | **Use mouse instead** or **Try demo designs** | No camera |
+
+You can switch at any time with **Switch to hand gestures / Switch to mouse control**. Switching
+to mouse stops the active camera track and turns the camera light off. Mouse drag, zoom and click
+also keep working while hand gestures are on.
+
+## Importing CAD parts
+
+- **Import CAD** accepts one or more `.stl`, `.obj`, `.ply`, `.gltf`, `.glb`, `.fbx`, `.3mf`
+  or `.fcstd` files.
+- One file opens as a single part. Several files become a scattered assembly of independent parts.
+- **Add parts** appends more independent parts to the current model, up to the shader limit of
+  24 parts.
+- Drag files onto the workspace: one file opens it, several build an assembly.
+- New parts never inherit another part's group, so you can pinch and spin each one on its own.
+- A single `.stl` import uses the backend when available and appears in **Saved models**.
+  Multi-file imports and non-STL formats are processed locally in the browser.
+- `.3mf` archives are read in the browser, including components, build-item transforms and base
+  material colors.
+- `.fcstd` files are read when FreeCAD saved embedded mesh data (Mesh workbench objects or STL
+  imports converted to meshes). B-rep-only documents must be re-exported from FreeCAD as STL,
+  3MF or another mesh format.
+- Select a part to edit its title, recolor its point cloud, glass surface and label, or detach it
+  from its group. Colors and transforms are kept while you drag, link and switch models.
