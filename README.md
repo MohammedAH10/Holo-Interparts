@@ -253,3 +253,62 @@ own CAD to work with solid, linkable parts.
 | Backend dot stays offline | Start `npm run server`; STL files still import locally without it. |
 | Import is rejected | Check the file extension and geometry. B-rep-only FCStd documents must be re-exported as a mesh format. |
 | Slow or choppy rendering | Close heavy tabs, lower the camera resolution with `--width`/`--height`, or use `--no-video` on the Python bridge. |
+
+## Project structure
+
+```text
+src/main.js                  app loop, overlays, gesture -> action, UI, imports
+src/handTracking.js          browser MediaPipe Hand Landmarker wrapper
+src/remoteHandTracking.js    WebSocket client for the Python bridge
+src/handBridge/protocol.js   bridge packet validation and URL resolution
+src/gestureEngine.js         landmarks -> stable per-hand gesture state
+src/scene.js                 Three.js renderer, picking, dragging, part groups
+src/scene/solidParts.js      translucent CAD meshes and glowing edge overlays
+src/assembly/groups.js       pure part-link group helpers
+src/import/                  format loaders, zip, 3MF, FCStd and model factories
+src/editing/addPart.js       load a CAD file and align it to the current pack
+src/models/                  built-in demo designs and point sampling
+src/api/models.js            backend health, upload, saved list and GLB loading
+server/                      dependency-free Node HTTP API, STL, mesh and GLB pipeline
+python/hand_stream.py        webcam -> MediaPipe -> WebSocket bridge
+python/hand_tracking/        labels, wire protocol, capture thread and demo overlay
+scripts/                     setup, dev launcher, Python bridge and Python test runners
+test/                        Node parser, mesh, GLB, API, import, assembly and bridge tests
+```
+
+The deeper design documents remain useful:
+
+- [`CAD_IMPORT_BUILD_GUIDE.md`](CAD_IMPORT_BUILD_GUIDE.md) — import pipeline and build map.
+- [`SYSTEM_ARCHITECTURE_AND_FLOWCHARTS.md`](SYSTEM_ARCHITECTURE_AND_FLOWCHARTS.md) —
+  architecture, frame loop, gesture state machine and data flow.
+- [`python/README.md`](python/README.md) — standalone Python demo, bridge CLI and wire protocol.
+
+## Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Start Vite with hot reload |
+| `npm run dev:all` | Start Vite and the Node backend together |
+| `npm run server` | Start only the STL backend on port 8787 |
+| `npm run dev:server` | Start the backend with file watching |
+| `npm run build` | Build the production bundle into `dist/` |
+| `npm start` | Serve the production bundle and API |
+| `npm run hand-bridge` | Start the Python hand tracking bridge |
+| `npm test` | Run Node tests |
+| `npm run test:python` | Run Python unit tests |
+
+## Tests
+
+```bash
+npm test
+npm run test:python
+```
+
+The space includes tests for STL parsing, mesh repair and simplification, GLB writing, the HTTP
+API, 3MF and FCStd parsing, ZIP reading, assembly groups, solid parts and both sides of the
+Python bridge protocol. Run `npm run build` before shipping to check that the production bundle
+compiles.
+
+## License
+
+AirCAD is released under the [MIT License](LICENSE).
