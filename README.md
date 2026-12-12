@@ -65,3 +65,43 @@ npm run dev
 Open the URL Vite prints — normally <http://localhost:5173> — and choose **Start camera**.
 Camera access only works on `http://localhost` or HTTPS. Choose **Try demo designs** if you
 want to explore the UI without a webcam.
+
+### Run with the STL backend
+
+The backend is optional. It adds server-side STL validation, mesh simplification, and the
+**Saved models** library. Start it in a second terminal:
+
+```bash
+npm run server
+```
+
+Or start Vite and the backend together:
+
+```bash
+npm run dev:all
+```
+
+Vite proxies `/api` to `http://localhost:8787`. Saved models live in `server/data/` and are
+ignored by git. If the backend is offline, STL files still import locally in the browser, just
+without server-side processing or the saved library.
+
+### Production build
+
+```bash
+npm run build
+npm start
+```
+
+Open <http://localhost:8787>. The Node server serves the built `dist/` output and the API from
+one process.
+
+### Environment variables
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PORT` | `8787` | Backend HTTP port |
+| `HOST` | `0.0.0.0` | Backend bind address |
+| `HOLO_MAX_UPLOAD` | `62914560` (60 MB) | Maximum STL upload size |
+| `HOLO_MAX_TRIANGLES` | `250000` | Triangle budget passed to the simplifier |
+| `HOLO_API_TARGET` | `http://localhost:8787` | Vite proxy target during development |
+| `HOLO_PYTHON` | auto-detected | Python interpreter used by the bridge launcher |
