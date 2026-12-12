@@ -170,3 +170,31 @@ also keep working while hand gestures are on.
   3MF or another mesh format.
 - Select a part to edit its title, recolor its point cloud, glass surface and label, or detach it
   from its group. Colors and transforms are kept while you drag, link and switch models.
+
+## Assembly gestures
+
+Pinch a part to grab it. It stays where you release it. Twist your wrist to spin a single part
+or linked group. Drag it near another part, then show the rock sign to lock the two groups
+together. Locked parts move and spin as one and are joined by a glowing link. Make a fist while
+a linked part is selected to detach it again.
+
+| Gesture | Effect |
+|---|---|
+| Open hand / move | Rotate and tilt the assembly |
+| Rock sign (index + pinky) | Lock the touched or selected part to its nearest neighbour |
+| Fist | Detach the touched or selected part from its group |
+| Point (index finger) | Highlight the part under your fingertip; hold still to select it |
+| Pinch while over a part | Grab and drag it; twist your wrist to spin it |
+| Two hands | Move them apart or together to zoom |
+| Peace sign (hold ~0.3 s) | Jump to the next model |
+
+## Mouse and keyboard
+
+- Drag = rotate · scroll = zoom · click a part = inspect it.
+- `D` = detach selected part · `U` = unlink all parts · `R` = reset view.
+- `←` / `→` or `1`–`4` = switch model · `H` = show or hide the controls.
+- The top-right toolbar toggles the camera background, hand skeleton, labels, glass surface and
+  fullscreen.
+
+The left panel and toolbar cover part of the model. Click the small tab on the left edge or
+press `H` to retract them for a full view. The choice is remembered between visits.
