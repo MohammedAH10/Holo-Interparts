@@ -52,6 +52,55 @@ view. With `--no-mirror` the reported sides are swapped back automatically.
 The mapping is isolated in `hand_tracking/labels.py` and covered by tests that
 do not need a camera, MediaPipe, or OpenCV.
 
+## Stream to the HoloHand UI
+
+`hand_stream.py` runs the same hand detection and sends every frame to the
+browser over WebSocket. The UI draws the Python camera feed and feeds the
+landmarks into its existing gesture engine, so parts, labels and gestures keep
+working.
+
+Start the bridge from the repository root:
+
+```bash
+npm run hand-bridge
+```
+
+This uses `python/.venv/bin/python` when it exists, otherwise your system
+`python3`. Set `HOLO_PYTHON` to point at a specific interpreter. Then open the
+UI, choose **Python hand tracking**, and allow the bridge a moment to connect.
+
+| Bridge option | Default | Description |
+|---|---|---|
+| `--host` / `--port` | `127.0.0.1` / `8790` | WebSocket bind address |
+| `--camera` | `0` | Webcam index |
+| `--width` / `--height` | `1280` / `720` | Capture size |
+| `--fps` | `20` | Target stream rate |
+| `--jpeg-quality` | `70` | Preview JPEG quality |
+| `--no-video` | off | Send landmarks only, keep the UI background dark |
+| `--max-hands` | `2` | Detect one or two hands |
+| `--swap-hands` | off | Swap Left/Right if your camera is reversed |
+
+The browser connects to `ws://127.0.0.1:8790/ws` by default. Override it with
+`?bridge=ws://host:port/ws` or `localStorage.setItem('holo.bridgeUrl', ...)`.
+
+Each WebSocket message is JSON:
+
+```json
+{
+  "type": "hands",
+  "t": 1234,
+  "width": 1280,
+  "height": 720,
+  "hands": [
+    { "label": "Left", "score": 0.98, "landmarks": [{ "x": 0.5, "y": 0.4, "z": -0.01 }] }
+  ],
+  "frame": "data:image/jpeg;base64,..."
+}
+```
+
+`frame` is optional and `landmarks` always contains 21 points in raw, unmirrored
+camera coordinates. The browser mirrors both the preview and the landmarks.
+
 ## Tests
 
 ```bash

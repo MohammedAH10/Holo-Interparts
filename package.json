@@ -11,8 +11,10 @@
     "preview": "vite preview",
     "server": "node server/index.mjs",
     "dev:server": "node --watch server/index.mjs",
+    "hand-bridge": "node scripts/hand-bridge.mjs",
     "start": "node server/index.mjs",
     "test": "node --test test/*.test.mjs",
+    "test:python": "node scripts/test-python.mjs",
     "postinstall": "node scripts/setup.mjs"
   },
   "engines": {

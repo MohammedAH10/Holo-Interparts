@@ -2,6 +2,8 @@ import './styles.css';
 import { HoloScene } from './scene.js';
 import { MODELS, DEMO_MODELS } from './models/index.js';
 import { HandTracker } from './handTracking.js';
+import { RemoteHandTracker } from './remoteHandTracking.js';
+import { bridgeUrl } from './handBridge/protocol.js';
 import { GestureEngine, HAND_CONNECTIONS } from './gestureEngine.js';
 import { clamp } from './utils.js';
 import { addPartFromFile } from './editing/addPart.js';
@@ -20,6 +22,8 @@ import {
 
 const $ = (id) => document.getElementById(id);
 const video = $('video');
+const remoteFeed = $('remote-feed');
+const remoteFeedCtx = remoteFeed.getContext('2d');
 const fxCanvas = $('fx');
 const ctx = fxCanvas.getContext('2d');
 const banner = $('banner');
@@ -690,7 +694,7 @@ function toggle(id, key, after) {
     after?.();
   };
 }
-toggle('t-feed', 'feed', () => document.body.classList.toggle('feed', ui.feed && camOn));
+toggle('t-feed', 'feed', syncFeedVisibility);
 toggle('t-skel', 'skeleton');
 toggle('t-labels', 'labels');
 const tHolo = $('t-holo');
@@ -728,16 +732,34 @@ try {
 } catch { /* private mode */ }
 
 const tracker = new HandTracker();
+const remoteTracker = new RemoteHandTracker({
+  url: bridgeUrl(
+    location.search,
+    (() => { try { return localStorage.getItem('holo.bridgeUrl'); } catch { return null; } })(),
+  ),
+  onFrame: drawRemoteFrame,
+  onStatus: onBridgeStatus,
+});
 const engine = new GestureEngine();
 let camOn = false;
 let lastVideoTime = -1;
+let feedSize = { w: 1280, h: 720 };
+let handSource = 'browser';
 let perc = { hands: [] };
 let inputMode = 'mouse';
+
+function syncFeedVisibility() {
+  const show = ui.feed && camOn;
+  document.body.classList.toggle('feed', show && handSource !== 'python');
+  document.body.classList.toggle('python-feed', show && handSource === 'python');
+}
 
 async function startCamera() {
   const start = $('start');
   if (start) start.classList.add('gone');
   setTracking('Starting…', 'warn');
+  if (handSource === 'python') return startPythonBridge();
+
   if (!navigator.mediaDevices?.getUserMedia || !window.isSecureContext) {
     enterMouseMode('Camera needs http://localhost or https.');
     return false;
@@ -750,7 +772,7 @@ async function startCamera() {
     ui.feed = true;
     const tFeed = $('t-feed');
     if (tFeed) tFeed.classList.add('on');
-    document.body.classList.add('feed');
+    syncFeedVisibility();
   } catch (e) {
     console.warn(e);
     enterMouseMode(e && e.name === 'NotAllowedError' ? 'Camera permission denied. Allow it in the address bar and reload.' : 'No camera found.');
@@ -769,15 +791,56 @@ async function startCamera() {
   }
 }
 
+async function startPythonBridge() {
+  setTracking('Connecting to Python…', 'warn');
+  try {
+    await remoteTracker.init();
+  } catch (e) {
+    console.error(e);
+    showBanner(`${e.message} Start it with: npm run hand-bridge`, true);
+    setTracking('Python bridge offline', 'warn');
+    return false;
+  }
+
+  camOn = true;
+  ui.feed = true;
+  feedSize = { w: 1280, h: 720 };
+  lastVideoTime = -1;
+  const tFeed = $('t-feed');
+  if (tFeed) tFeed.classList.add('on');
+  syncFeedVisibility();
+  setTracking('Python hands on', 'ok');
+  showBanner('');
+  return true;
+}
+
+function onBridgeStatus(status, detail) {
+  if (handSource !== 'python') return;
+  if (status === 'connecting') {
+    setTracking('Connecting to Python…', 'warn');
+  } else if (status === 'open') {
+    setTracking('Python bridge ready', 'ok');
+  } else if (status === 'packet' && inputMode === 'hand') {
+    setTracking('Python hands on', 'ok');
+  } else if (status === 'closed' && !detail?.intentional && inputMode === 'hand') {
+    stopCamera();
+    inputMode = 'mouse';
+    updateModeButton();
+    setTracking('Python bridge closed', 'warn');
+    showBanner('Python hand bridge disconnected. Start it with npm run hand-bridge, then switch back to hand gestures.', true);
+  }
+}
+
 function stopCamera() {
   camOn = false;
   const stream = video.srcObject;
   if (stream && stream.getTracks) stream.getTracks().forEach((tr) => tr.stop());
   video.srcObject = null;
+  remoteTracker.close();
   lastVideoTime = -1;
   perc = { hands: [] };
   ui.feed = false;
-  document.body.classList.remove('feed');
+  syncFeedVisibility();
   const tFeed = $('t-feed');
   if (tFeed) tFeed.classList.remove('on');
   endGrab();
@@ -789,7 +852,15 @@ function updateModeButton() {
   if (!b) return;
   const hand = inputMode === 'hand';
   b.textContent = hand ? 'Switch to mouse control' : 'Switch to hand gestures';
-  b.title = hand ? 'Turn the webcam off and use the mouse' : 'Turn the webcam on and control with your hands';
+  if (hand) {
+    b.title = handSource === 'python'
+      ? 'Stop Python hand tracking and use the mouse'
+      : 'Turn the webcam off and use the mouse';
+  } else {
+    b.title = handSource === 'python'
+      ? 'Reconnect to Python hand tracking'
+      : 'Turn the webcam on and control with your hands';
+  }
   b.classList.toggle('on', hand);
 }
 
@@ -797,7 +868,7 @@ async function setInputMode(mode) {
   mode = mode === 'hand' ? 'hand' : 'mouse';
   if (mode === inputMode && (mode === 'mouse' || camOn)) {
     updateModeButton();
-    return;
+    return true;
   }
   inputMode = mode;
   updateModeButton();
@@ -809,12 +880,27 @@ async function setInputMode(mode) {
       updateModeButton();
       stopCamera();
       setTracking('Mouse only', 'warn');
+      return false;
     }
-  } else {
-    stopCamera();
-    setTracking('Mouse only', 'warn');
-    toast('Mouse control on');
+    return true;
   }
+  stopCamera();
+  setTracking('Mouse only', 'warn');
+  toast('Mouse control on');
+  return true;
+}
+
+async function startPythonTracking() {
+  if (camOn) stopCamera();
+  handSource = 'python';
+  const start = $('start');
+  if (start) start.classList.add('gone');
+  const ok = await setInputMode('hand');
+  if (!ok) {
+    handSource = 'browser';
+    updateModeButton();
+  }
+  return ok;
 }
 
 function enterMouseMode(msg) {
@@ -829,9 +915,14 @@ function setTracking(text, cls) {
 }
 
 const btnCam = $('btn-cam');
+const btnPython = $('btn-python');
 const btnMouse = $('btn-mouse');
 const btnDemo = $('btn-demo');
-if (btnCam) btnCam.onclick = () => setInputMode('hand');
+if (btnCam) btnCam.onclick = () => {
+  handSource = 'browser';
+  setInputMode('hand');
+};
+if (btnPython) btnPython.onclick = () => startPythonTracking();
 if (btnMouse) btnMouse.onclick = () => {
   const start = $('start');
   if (start) start.classList.add('gone');
@@ -852,7 +943,7 @@ if (bMode) bMode.onclick = () => setInputMode(inputMode === 'hand' ? 'mouse' : '
 updateModeButton();
 
 function mapPoint(p) {
-  const vw = video.videoWidth || 1280, vh = video.videoHeight || 720;
+  const vw = feedSize.w || 1280, vh = feedSize.h || 720;
   const s = Math.max(W / vw, H / vh);
   const ox = (W - vw * s) / 2, oy = (H - vh * s) / 2;
   return { x: ((1 - p.x) * vw * s + ox) / W, y: (p.y * vh * s + oy) / H };
@@ -1038,12 +1129,27 @@ addEventListener('keydown', (e) => {
 });
 
 const ringR = new Map();
+
+function drawRemoteFrame(bitmap) {
+  if (!remoteFeedCtx) return;
+  if (remoteFeed.width !== bitmap.width || remoteFeed.height !== bitmap.height) {
+    remoteFeed.width = bitmap.width;
+    remoteFeed.height = bitmap.height;
+  }
+  remoteFeedCtx.drawImage(bitmap, 0, 0);
+}
+
+function handColor(side) {
+  return side === 'Left' ? '#ffb347' : '#5fd6ff';
+}
+
 function drawHand(h) {
   const pts = h.lm.map((p) => ({ x: p.x * W, y: p.y * H }));
+  const color = handColor(h.id);
   ctx.save();
   ctx.lineWidth = 1.5;
-  ctx.strokeStyle = 'rgba(120, 200, 255, 0.82)';
-  ctx.shadowColor = 'rgba(47, 139, 255, 0.95)';
+  ctx.strokeStyle = color;
+  ctx.shadowColor = color;
   ctx.shadowBlur = 8;
   ctx.beginPath();
   for (const [a, b] of HAND_CONNECTIONS) {
@@ -1057,6 +1163,34 @@ function drawHand(h) {
     ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.restore();
+}
+
+function drawHandLabel(h) {
+  const wrist = h.lm[0];
+  const color = handColor(h.id);
+  const text = `${h.id.toUpperCase()} ${Math.round((h.score || 0) * 100)}%`;
+  ctx.save();
+  ctx.font = '700 12px ui-sans-serif, system-ui, sans-serif';
+  const textW = ctx.measureText(text).width;
+  const boxW = textW + 18;
+  const boxH = 24;
+  const x = clamp(wrist.x * W - boxW / 2, 8, W - boxW - 8);
+  const y = clamp(wrist.y * H + 22, 8, H - boxH - 8);
+
+  ctx.fillStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 14;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x, y, boxW, boxH, 8);
+  else ctx.rect(x, y, boxW, boxH);
+  ctx.fill();
+
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#04101f';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + boxW / 2, y + boxH / 2 + 0.5);
   ctx.restore();
 }
 
@@ -1203,6 +1337,7 @@ function drawOverlay() {
   if (tLabels ? ui.labels : ui.labels) drawLabels();
   const live = perc.hands.filter((h) => !h.held);
   if (ui.skeleton) for (const h of live) drawHand(h);
+  if (ui.labels) for (const h of live) drawHandLabel(h);
   for (const h of live) drawRing(h);
   if (live.length >= 2) drawZoom(live[0], live[1]);
 }
@@ -1213,10 +1348,20 @@ function frame(now) {
   const dt = Math.min(0.05, Math.max(0.001, t - lastT));
   lastT = t;
   if (inputMode !== 'hand' && perc.hands.length) perc = { hands: [] };
-  if (inputMode === 'hand' && camOn && tracker.ready && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
-    lastVideoTime = video.currentTime;
-    const hands = tracker.detect(video, now);
-    perc = engine.update(hands, t, mapPoint, (video.videoWidth || 16) / (video.videoHeight || 9));
+  if (inputMode === 'hand' && camOn) {
+    if (handSource === 'python') {
+      const packet = remoteTracker.consume();
+      if (packet) {
+        feedSize = { w: packet.width, h: packet.height };
+        const hands = packet.hands;
+        perc = engine.update(hands, t, mapPoint, packet.width / packet.height);
+      }
+    } else if (tracker.ready && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
+      lastVideoTime = video.currentTime;
+      feedSize = { w: video.videoWidth || feedSize.w, h: video.videoHeight || feedSize.h };
+      const hands = tracker.detect(video, now);
+      perc = engine.update(hands, t, mapPoint, feedSize.w / feedSize.h);
+    }
   }
   control(t, dt);
   scene.update(dt, t);

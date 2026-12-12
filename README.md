@@ -44,6 +44,27 @@ npm start
 
 Then open http://localhost:8787. Runtime models are stored in `server/data/` and are ignored by git.
 
+## Python hand tracking
+
+The UI normally runs MediaPipe in the browser. It can instead use the Python
+bridge, which captures the webcam with OpenCV and streams landmarks, Left/Right
+labels and camera frames to the page over WebSocket:
+
+```bash
+cd python
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cd ..
+npm run hand-bridge
+```
+
+Then open the UI and choose **Python hand tracking** on the start screen. The
+bridge listens on `ws://127.0.0.1:8790/ws`; override it with
+`?bridge=ws://host:port/ws`. The Python process owns the webcam while it runs,
+so stop the browser camera first. See `python/README.md` for bridge options and
+the message format.
+
 ## Importing parts
 
 - **Import CAD** accepts one or more `.stl`, `.obj`, `.ply`, `.gltf`, `.glb`, `.fbx`, `.3mf` or `.fcstd` files.
@@ -148,6 +169,8 @@ Click the tab again (or press `H`) to bring the controls back. The choice is rem
 ```
 src/main.js               app loop, hand overlay, gesture -> action, labels, UI, backend import
 src/handTracking.js       MediaPipe wrapper (2 hands, local files then CDN, GPU then CPU)
+src/remoteHandTracking.js WebSocket client for the Python hand bridge
+src/handBridge/protocol.js bridge packet validation and URL resolution
 src/gestureEngine.js      landmarks -> gesture, openness, smoothed palm / fingertip / pinch, wrist roll
 src/scene.js              Three.js renderer: solid parts, point clouds, picking, dragging, part groups
 src/scene/solidParts.js   translucent CAD meshes with glowing edge overlays, pivots and hover highlights
@@ -166,7 +189,10 @@ server/stl.mjs            binary / ASCII STL parser
 server/mesh.mjs           weld, repair, simplify and centre meshes
 server/glb.mjs            dependency-free GLB writer
 server/store.mjs          saved model storage under server/data/
-test/                     node:test parser, mesh, GLB, API, import and assembly tests
+scripts/hand-bridge.mjs   npm launcher for the Python bridge
+python/hand_stream.py     webcam -> MediaPipe -> WebSocket bridge
+python/hand_tracking/     labels, protocol, streamer and OpenCV demo overlay
+test/                     node:test parser, mesh, GLB, API, import, assembly and bridge tests
 ```
 
 To add a demo: write a `build()` returning parts (`P(name, description, color, [I(cloud)])`) and register it in

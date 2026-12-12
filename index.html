@@ -7,6 +7,7 @@
 </head>
 <body>
   <video id="video" playsinline muted></video>
+  <canvas id="remote-feed"></canvas>
   <div class="shade"></div>
   <canvas id="scene"></canvas>
   <canvas id="fx"></canvas>
@@ -96,6 +97,7 @@
       <p>Import CAD parts, assemble translucent glass parts with your bare hands, and lock them together.</p>
       <button id="btn-demo" class="primary">Try demo designs</button>
       <button id="btn-cam" class="demo">Start camera</button>
+      <button id="btn-python" class="demo">Python hand tracking</button>
       <button id="btn-mouse" class="ghost">Use mouse instead</button>
       <small>Drag to rotate, scroll to zoom, click a part to inspect it. Arrow keys switch designs. Point, pinch and make a fist to link parts.</small>
     </div>
