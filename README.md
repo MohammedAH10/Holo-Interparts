@@ -32,3 +32,36 @@ an optional Python bridge can capture the webcam and stream hand landmarks into 
 | Supported imports | `.stl`, `.obj`, `.ply`, `.gltf`, `.glb`, `.fbx`, `.3mf`, `.fcstd` |
 | Saved model format | Server-generated binary glTF (`.glb`) |
 | Tests | Node `node:test` + Python `unittest` |
+
+## Quick start
+
+### Prerequisites
+
+- **Node.js 18 or newer** and npm.
+- A modern browser with WebGL 2: Chrome, Edge or Firefox.
+- A webcam for hand gestures. Mouse control needs no camera.
+- Optional: **Python 3.10–3.12** for the Python hand bridge. MediaPipe wheels are not
+  available for every newer Python release.
+
+Linux users may also need the usual webcam and OpenGL drivers for their camera and GPU.
+
+### Install
+
+```bash
+git clone https://github.com/MohammedAH10/Holo-Interparts.git aircad
+cd aircad
+npm install
+```
+
+`npm install` downloads the MediaPipe hand model and copies the WASM runtime into `public/`.
+If that download is blocked, AirCAD falls back to fetching both from a CDN at runtime.
+
+### Run with browser hand tracking
+
+```bash
+npm run dev
+```
+
+Open the URL Vite prints — normally <http://localhost:5173> — and choose **Start camera**.
+Camera access only works on `http://localhost` or HTTPS. Choose **Try demo designs** if you
+want to explore the UI without a webcam.
