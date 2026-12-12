@@ -1,4 +1,4 @@
-# Python hand tracking
+# AirCAD Python hand tracking
 
 Standalone webcam demo that detects up to two hands with MediaPipe and draws a
 clear **Left** or **Right** badge above each hand. It runs independently of the
@@ -52,7 +52,7 @@ view. With `--no-mirror` the reported sides are swapped back automatically.
 The mapping is isolated in `hand_tracking/labels.py` and covered by tests that
 do not need a camera, MediaPipe, or OpenCV.
 
-## Stream to the HoloHand UI
+## Stream to the AirCAD UI
 
 `hand_stream.py` runs the same hand detection and sends every frame to the
 browser over WebSocket. The UI draws the Python camera feed and feeds the

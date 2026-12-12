@@ -45,7 +45,7 @@ export function createApp(options = {}) {
       if (url.pathname === '/api/health' && req.method === 'GET') {
         sendJson(res, 200, {
           ok: true,
-          service: 'holo-interparts-backend',
+          service: 'aircad-backend',
           maxUpload,
           maxTriangles,
         });

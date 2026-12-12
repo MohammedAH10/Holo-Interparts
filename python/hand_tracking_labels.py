@@ -13,7 +13,7 @@ import mediapipe as mp
 from hand_tracking.labels import resolve_hand_label
 from hand_tracking.overlay import draw_fps, draw_hand_label, draw_skeleton
 
-WINDOW = "Holo Hand Tracking"
+WINDOW = "AirCAD Hand Tracking"
 
 
 def parse_args(argv=None):
