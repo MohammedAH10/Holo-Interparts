@@ -105,3 +105,37 @@ one process.
 | `HOLO_MAX_TRIANGLES` | `250000` | Triangle budget passed to the simplifier |
 | `HOLO_API_TARGET` | `http://localhost:8787` | Vite proxy target during development |
 | `HOLO_PYTHON` | auto-detected | Python interpreter used by the bridge launcher |
+
+## Python hand tracking bridge
+
+The default mode runs MediaPipe inside the browser. The Python bridge is for setups where you
+want Python to own the webcam. It streams JPEG preview frames, 21 landmarks per hand and
+resolved **Left** / **Right** labels to the UI over WebSocket. The browser then feeds those
+landmarks into the same gesture engine and scene as the browser tracker.
+
+### Setup
+
+```bash
+cd python
+uv venv --python 3.12
+source .venv/bin/activate
+uv pip install -r requirements.txt
+cd ..
+```
+
+Without `uv`, use `python3.12 -m venv .venv` and `pip install -r requirements.txt`.
+
+### Run
+
+```bash
+npm run hand-bridge
+```
+
+Leave `npm run dev` (or `npm run dev:all`) running in another terminal, open the UI and choose
+**Python hand tracking**. The bridge listens on `ws://127.0.0.1:8790/ws`. Override the address
+with `?bridge=ws://host:port/ws` in the page URL, or with
+`localStorage.setItem('holo.bridgeUrl', 'ws://host:port/ws')`.
+
+The Python process owns the webcam while it runs, so stop the browser camera first. Use
+`npm run hand-bridge -- --camera 1` to pick a different device. Add `--no-video` to stream
+landmarks only. The full CLI and message reference is in [`python/README.md`](python/README.md).
