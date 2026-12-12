@@ -21,7 +21,7 @@ from hand_tracking.streamer import HandStreamer
 
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(
-        description="Stream MediaPipe hand landmarks and Left/Right labels to the HoloHand UI."
+        description="Stream MediaPipe hand landmarks and Left/Right labels to the AirCAD UI."
     )
     parser.add_argument("--host", default=DEFAULT_HOST, help=f"bind host (default: {DEFAULT_HOST})")
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"bind port (default: {DEFAULT_PORT})")
@@ -111,7 +111,7 @@ async def run_server(args: argparse.Namespace) -> int:
     ):
         print(f"[hand-bridge] camera {args.camera}: {args.width}x{args.height} @ {args.fps:g} fps")
         print(f"[hand-bridge] listening on ws://{args.host}:{args.port}{DEFAULT_PATH}")
-        print("[hand-bridge] open the HoloHand UI and choose Python hand tracking")
+        print("[hand-bridge] open the AirCAD UI and choose Python hand tracking")
         try:
             await asyncio.Future()
         finally:

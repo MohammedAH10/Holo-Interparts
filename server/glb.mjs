@@ -28,7 +28,7 @@ export function meshToGlb(mesh, { name = 'model', color = [0.31, 0.89, 0.88, 1] 
   normalBuffer.copy(binary, normalOffset);
 
   const json = {
-    asset: { version: '2.0', generator: 'Holo-Interparts-3D backend' },
+    asset: { version: '2.0', generator: 'AirCAD backend' },
     scene: 0,
     scenes: [{ nodes: [0] }],
     nodes: [{ mesh: 0, name }],
